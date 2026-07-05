@@ -31,10 +31,9 @@
    - お手伝い完了記録を月ごとに集計し、内訳(お手伝いごとの回数・金額)を表示
 
 ## 既知の制約
-- **データは全てメモリ上のみ**(ページをリロードすると消える)。永続化は未実装。
-  Android化する際、Tauriのファイルシステム/ストレージAPIを使って永続化することを検討したい
-  (localStorageはブラウザのartifact環境では使えなかったための制約であり、Tauriアプリ内では
-  localStorageや実ファイル保存など好きな方法を使ってよい)。
+- ~~データは全てメモリ上のみ~~ → **解決済み(2026-07-05)**: localStorageによる永続化を実装済み。
+  全データ(お手伝いリスト・お財布/銀行残高・利率・達成履歴・銀行取引履歴)を変更のたびに
+  自動保存し、起動時に復元する。壊れたデータは無視して初期状態で起動する。
 - Google Fontsを`<link>`で読み込んでいる(Yomogi, Zen Maru Gothic)。オフライン動作させる場合は
   フォントをローカルに同梱することを検討。
 
@@ -65,3 +64,7 @@ icons/icon-512.png  - アプリアイコン 512x512(「貯」の文字、テラ�
    文章を漢字混じりに調整、数字表示のフォントを手書き風から丸ゴシックに変更して落ち着いた見た目に
 6. Androidアプリ化を検討 → まずPWA(manifest.json / service-worker.js / アイコン)一式を用意
 7. Tauri 2.0でのAndroid化を検討中(この引き継ぎの時点)
+8. **(2026-07-05)** localStorage永続化を実装。manifest読み込み・service worker登録をindex.htmlに
+   接続し、PWAとして GitHub Pages で公開: https://168ni.github.io/otetsudai-chokin/
+   (リポジトリ: https://github.com/168ni/otetsudai-chokin)
+   Tauri化は保留中(Rust / Android SDK が未インストールのため。まずPWAで運用して様子見)。
