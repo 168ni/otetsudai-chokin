@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お手伝い貯金</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#A8543A">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F3EAD3;
+    --paper-card: #FBF5E6;
+    --ink: #3A3226;
+    --ink-soft: #8B7E68;
+    --sage: #7E9B82;
+    --sage-dark: #587360;
+    --mustard: #D9A441;
+    --mustard-dark: #B5822A;
+    --terracotta: #C76B4A;
+    --terracotta-dark: #A8543A;
+    --dusty-blue: #6E8FAE;
+    --dusty-blue-dark: #4D6E8A;
+    --stamp-red: #B33F3F;
+    --washi-pink: #E3A7AC;
+    --washi-blue: #9FC2D6;
+    --washi-gold: #E8CB8C;
+    --line: #D9CBA8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.35) 0px, rgba(255,255,255,0.35) 2px, transparent 2px, transparent 26px),
+      var(--paper);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    color: var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hand{ font-family:'Yomogi', cursive; }
+
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    padding:18px 14px 116px;
+    min-height:100vh;
+    position:relative;
+  }
+
+  /* ---- header: notebook cover tag ---- */
+  .cover{
+    text-align:center;
+    margin-bottom: 14px;
+  }
+  .cover-title{
+    font-family:'Yomogi', cursive;
+    font-size:24px;
+    color: var(--terracotta-dark);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .cover-underline{
+    width:150px;
+    height:8px;
+    margin: 2px auto 0;
+    border-bottom: 4px solid var(--sage);
+    border-radius: 50%;
+    opacity:0.6;
+  }
+
+  .total-tag{
+    position:relative;
+    background: var(--paper-card);
+    border-radius: 10px;
+    padding: 20px 18px 16px;
+    margin-top: 22px;
+    box-shadow: 0 3px 10px rgba(58,50,38,0.12);
+    text-align:center;
+    transform: rotate(-0.6deg);
+  }
+  .total-tag::before{
+    /* washi tape */
+    content:"";
+    position:absolute;
+    top:-14px; left:50%;
+    width:90px; height:26px;
+    margin-left:-45px;
+    background: repeating-linear-gradient(45deg, var(--washi-blue), var(--washi-blue) 6px, #B7D4E3 6px, #B7D4E3 12px);
+    opacity:0.85;
+    transform: rotate(-3deg);
+    border-radius: 2px;
+  }
+  .total-label{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    color: var(--ink-soft);
+  }
+  .total-amount{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:42px;
+    color: var(--terracotta-dark);
+    line-height:1.2;
+  }
+  .total-amount sup{font-size:17px; margin-left:2px; font-weight:700;}
+  .total-sub{
+    font-size:12px;
+    color: var(--ink-soft);
+    margin-top:4px;
+    font-weight:700;
+  }
+
+  /* ---- section heading row ---- */
+  .section-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin: 24px 4px 12px;
+  }
+  h2.section-title{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:16px;
+    font-weight:700;
+    color: var(--ink);
+    margin:0;
+  }
+  .edit-toggle{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:12px;
+    font-weight:700;
+    color: white;
+    background: var(--sage-dark);
+    border:none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor:pointer;
+  }
+  .edit-toggle.active{ background: var(--terracotta-dark); }
+
+  /* ---- chore grid (sticky notes) ---- */
+  .chore-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 12px;
+  }
+  .chore-card{
+    position:relative;
+    background: var(--paper-card);
+    border-radius: 8px;
+    padding: 20px 10px 14px;
+    box-shadow: 0 3px 8px rgba(58,50,38,0.14);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    font-family:inherit;
+    border:none;
+    width:100%;
+  }
+  .chore-grid .chore-card:nth-child(4n+1){ transform: rotate(-1.2deg); }
+  .chore-grid .chore-card:nth-child(4n+2){ transform: rotate(0.8deg); }
+  .chore-grid .chore-card:nth-child(4n+3){ transform: rotate(0.5deg); }
+  .chore-grid .chore-card:nth-child(4n+4){ transform: rotate(-0.7deg); }
+  .chore-card:active{ filter: brightness(0.97); }
+  .chore-card::before{
+    /* washi tape corner */
+    content:"";
+    position:absolute;
+    top:-9px; left:50%;
+    width:46px; height:16px;
+    margin-left:-23px;
+    background: repeating-linear-gradient(45deg, var(--washi-pink), var(--washi-pink) 5px, #EFC2C5 5px, #EFC2C5 10px);
+    opacity:0.85;
+    transform: rotate(-2deg);
+  }
+  .chore-icon{font-size:28px;}
+  .chore-name{
+    font-size:13px;
+    font-weight:700;
+    color: var(--ink);
+    text-align:center;
+    line-height:1.3;
+    min-height: 34px;
+    display:flex;
+    align-items:center;
+  }
+  .chore-amount-tag{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    color: white;
+    background: var(--mustard-dark);
+    padding: 2px 14px;
+    border-radius: 3px;
+    position:relative;
+  }
+  .chore-amount-tag::after{
+    content:"";
+    position:absolute; left:-6px; top:50%;
+    width:6px; height:6px;
+    background: var(--paper-card);
+    border-radius:50%;
+    transform: translateY(-50%);
+  }
+
+  /* edit mode extras */
+  .chore-card.editing{ cursor:default; }
+  .delete-badge{
+    position:absolute;
+    top:-10px; right:-8px;
+    width:26px; height:26px;
+    border-radius:50%;
+    background: var(--stamp-red);
+    color:white;
+    border: 2px solid var(--paper-card);
+    font-size:13px;
+    font-weight:900;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .amount-input{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    text-align:center;
+    width: 64px;
+    border:none;
+    border-bottom: 2px dotted var(--mustard-dark);
+    background:transparent;
+    color: var(--ink);
+    padding: 2px 0;
+  }
+  .amount-input:focus{ outline:none; border-bottom-color: var(--terracotta-dark); }
+  .amount-suffix{ font-size:12px; color:var(--ink-soft); margin-left:2px; }
+
+  .add-card{
+    background: transparent;
+    border: 2.5px dashed var(--sage);
+    border-radius: 8px;
+    padding: 20px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    cursor:pointer;
+    color: var(--sage-dark);
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    min-height: 96px;
+  }
+  .add-card .plus{ font-size:24px; line-height:1; }
+
+  /* ---- today log / shared log list ---- */
+  .today-log{
+    background: var(--paper-card);
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 3px 8px rgba(58,50,38,0.12);
+    border-left: 5px solid var(--sage);
+  }
+  .today-log.bank{ border-left-color: var(--dusty-blue); }
+  .today-log .empty{
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-align:center;
+    padding: 8px 0;
+  }
+  .log-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 9px 2px;
+    border-bottom: 1px dashed var(--line);
+    font-size:13px;
+  }
+  .log-item:last-child{border-bottom:none;}
+  .log-item .lname{display:flex; align-items:center; gap:8px; font-weight:700;}
+  .log-item .lamount{ font-family:'Zen Maru Gothic', sans-serif; font-weight:900; color: var(--terracotta-dark); font-size:14px;}
+  .log-item .lamount.minus{ color: var(--dusty-blue-dark); }
+
+  /* ---- tab bar: notebook index tabs ---- */
+  .tabbar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    max-width:480px;
+    margin:0 auto;
+    display:flex;
+    gap:8px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--paper) 60%, transparent);
+  }
+  .tab-btn{
+    flex:1;
+    border:none;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:12.5px;
+    padding: 12px 0 10px;
+    color: var(--ink-soft);
+    cursor:pointer;
+    background: var(--paper-card);
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 3px 8px rgba(58,50,38,0.14);
+  }
+  .tab-btn .ic{display:block; font-size:18px; margin-bottom:2px;}
+  .tab-btn.active{ color: white; background: var(--sage-dark); }
+
+  /* ---- report view ---- */
+  .month-card{
+    background: var(--paper-card);
+    border-radius: 8px;
+    padding: 16px 16px 8px;
+    box-shadow: 0 3px 8px rgba(58,50,38,0.12);
+    margin-bottom: 14px;
+    border-left: 5px solid var(--line);
+  }
+  .month-card.current{ border-left-color: var(--sage); }
+  .month-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom: 6px;
+  }
+  .month-head .mname{ font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:15px;}
+  .month-head .mtotal{ font-family:'Zen Maru Gothic', sans-serif; font-weight:900; font-size:19px; color: var(--terracotta-dark);}
+  .breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    padding: 7px 2px;
+    color: var(--ink-soft);
+    border-top: 1px dashed var(--line);
+  }
+  .breakdown-row b{color:var(--ink); font-weight:700;}
+  .report-empty{
+    text-align:center;
+    color: var(--ink-soft);
+    font-size:13.5px;
+    padding: 40px 10px;
+  }
+  .report-empty .big{font-size:36px; display:block; margin-bottom:8px;}
+  .allowance-note{
+    background:#EFE0BF;
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:12.5px;
+    color:#7A5C1E;
+    font-weight:700;
+    margin-bottom:14px;
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+  }
+  .allowance-note.blue{ background:#DCEAF1; color:#2E5A70; }
+
+  /* ---- bank view ---- */
+  .bank-tag{
+    position:relative;
+    background: var(--paper-card);
+    border-radius: 10px;
+    padding: 20px 18px 14px;
+    box-shadow: 0 3px 10px rgba(58,50,38,0.12);
+    text-align:center;
+    transform: rotate(0.4deg);
+    margin-bottom: 18px;
+  }
+  .bank-tag::before{
+    content:"";
+    position:absolute;
+    top:-14px; left:50%;
+    width:90px; height:26px;
+    margin-left:-45px;
+    background: repeating-linear-gradient(45deg, var(--washi-gold), var(--washi-gold) 6px, #F2DDA8 6px, #F2DDA8 12px);
+    opacity:0.9;
+    transform: rotate(2deg);
+    border-radius: 2px;
+  }
+  .bank-amount{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:38px;
+    color: var(--dusty-blue-dark);
+    line-height:1.2;
+  }
+  .bank-amount sup{font-size:15px; margin-left:2px; font-weight:700;}
+  .rate-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin-top: 10px;
+    font-size:13px;
+    color: var(--ink-soft);
+    font-weight:700;
+  }
+  .rate-value{ color: var(--ink); font-family:'Zen Maru Gothic', sans-serif; font-weight:900; font-size:15px; }
+  .rate-edit-btn{
+    border:none;
+    background: var(--paper);
+    border-radius: 999px;
+    width:24px; height:24px;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .rate-input{
+    width: 50px;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:13px;
+    text-align:center;
+    border: 2px solid var(--dusty-blue);
+    border-radius: 6px;
+    padding: 2px 0;
+  }
+  .bank-actions{
+    display:flex;
+    gap:10px;
+    margin-bottom: 18px;
+  }
+  .bank-btn{
+    flex:1;
+    border:none;
+    border-radius: 10px;
+    padding: 13px 4px;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:13px;
+    font-weight:700;
+    color:white;
+    cursor:pointer;
+    box-shadow: 0 3px 8px rgba(58,50,38,0.14);
+  }
+  .bank-btn.deposit{ background: var(--dusty-blue-dark); }
+  .bank-btn.withdraw{ background: var(--terracotta-dark); }
+  .bank-btn.interest{ background: var(--mustard-dark); }
+  .bank-btn:disabled{ background:#C8C0AC; cursor:not-allowed; }
+
+  /* ---- modal (shared) ---- */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(58,50,38,0.5);
+    display:flex; align-items:center; justify-content:center;
+    padding: 24px;
+    z-index: 50;
+  }
+  .modal{
+    background: var(--paper-card);
+    border-radius: 14px;
+    padding: 26px 20px 20px;
+    max-width: 360px;
+    width:100%;
+    text-align:center;
+    box-shadow: 0 10px 0 rgba(58,50,38,0.15);
+  }
+  .modal .micon{font-size:40px; margin-bottom:4px;}
+  .modal p{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    line-height:1.6;
+    margin: 4px 0 20px;
+  }
+  .modal-buttons{display:flex; gap:12px;}
+  .mbtn{
+    flex:1;
+    border:none;
+    border-radius:10px;
+    padding:15px 0;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    color:white;
+  }
+  .mbtn.yes{background: var(--sage-dark);}
+  .mbtn.no{background: #AFA48C;}
+  .mbtn.danger{background: var(--stamp-red);}
+  .mbtn.blue{background: var(--dusty-blue-dark);}
+
+  /* shared form rows (used by add-chore + bank amount modals) */
+  .form-row{ text-align:left; margin-bottom:14px; }
+  .form-row label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color: var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .form-row input[type="text"], .form-row input[type="number"]{
+    width:100%;
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:15px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .form-row input:focus{ outline:none; border-color: var(--sage); }
+  .form-hint{ font-size:11.5px; color: var(--ink-soft); margin-top:4px; }
+  .icon-picker{
+    display:grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap:6px;
+  }
+  .icon-opt{
+    font-size:20px;
+    background: var(--paper);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 6px 0;
+    cursor:pointer;
+  }
+  .icon-opt.selected{ border-color: var(--sage); background:#E4EBE0; }
+
+  /* ---- achievement celebration ---- */
+  .celebrate{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    z-index:60;
+    pointer-events:none;
+  }
+  .stamp{
+    width: 180px; height:180px;
+    border-radius:50%;
+    border: 6px solid var(--stamp-red);
+    color: var(--stamp-red);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    font-family:'Zen Maru Gothic', sans-serif;
+    text-align:center;
+    transform: rotate(-8deg) scale(0.4);
+    opacity:0;
+    background: rgba(251,245,230,0.92);
+    box-shadow: 0 0 0 4px rgba(179,63,63,0.15);
+    animation: stampSlam .4s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  .stamp.bank{ border-color: var(--dusty-blue-dark); color: var(--dusty-blue-dark); box-shadow: 0 0 0 4px rgba(77,110,138,0.15); }
+  .stamp .s1{ font-size:21px; font-weight:900; }
+  .stamp .s2{ font-size:24px; margin-top:4px; font-weight:900; }
+  @keyframes stampSlam{
+    0%{ transform: rotate(-8deg) scale(2.1); opacity:0; }
+    55%{ transform: rotate(-6deg) scale(0.95); opacity:1; }
+    75%{ transform: rotate(-6deg) scale(1.05); }
+    100%{ transform: rotate(-6deg) scale(1); opacity:1; }
+  }
+
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="cover">
+    <div class="cover-title hand">🐿️ お手伝い貯金</div>
+    <div class="cover-underline"></div>
+  </div>
+
+  <div class="total-tag">
+    <div class="total-label" id="month-label">今のお財布</div>
+    <div class="total-amount" id="total-amount">0<sup>円</sup></div>
+    <div class="total-sub" id="total-sub">銀行に0円預けているよ</div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="home-view">
+    <div class="section-row">
+      <h2 class="section-title">今日のお手伝い</h2>
+      <button class="edit-toggle" id="edit-toggle">✏️ 編集</button>
+    </div>
+    <div class="chore-grid" id="chore-grid"></div>
+
+    <div class="section-row">
+      <h2 class="section-title">今日できたこと</h2>
+    </div>
+    <div class="today-log" id="today-log">
+      <div class="empty">まだ何もやっていないよ</div>
+    </div>
+  </div>
+
+  <!-- BANK VIEW -->
+  <div id="bank-view" hidden>
+    <div class="bank-tag">
+      <div class="total-label">銀行の残高</div>
+      <div class="bank-amount" id="bank-amount">0<sup>円</sup></div>
+      <div class="rate-row">
+        <span>利息:</span>
+        <span class="rate-value" id="rate-display">1%</span>
+        <input type="number" id="rate-input" class="rate-input" min="0" step="0.5" hidden>
+        <button class="rate-edit-btn" id="rate-edit-btn" title="利息を編集">✏️</button>
+      </div>
+    </div>
+
+    <div class="allowance-note blue">🏦 おうちの人が銀行役になって、預けたお金を守ってくれるよ。利息を受け取ると、少しずつお金が増えるよ。引き出すときはおうちの人の許可が必要だよ。</div>
+
+    <div class="bank-actions">
+      <button class="bank-btn deposit" id="btn-deposit">📥 預ける</button>
+      <button class="bank-btn withdraw" id="btn-withdraw">📤 引き出す</button>
+      <button class="bank-btn interest" id="btn-interest">💰 利息を受け取る</button>
+    </div>
+
+    <div class="section-row">
+      <h2 class="section-title">銀行の記録</h2>
+    </div>
+    <div class="today-log bank" id="bank-log">
+      <div class="empty">まだ記録がないよ</div>
+    </div>
+  </div>
+
+  <!-- REPORT VIEW -->
+  <div id="report-view" hidden>
+    <div class="section-row">
+      <h2 class="section-title">月間レポート</h2>
+    </div>
+    <div id="report-list"></div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="home"><span class="ic">🏠</span>お手伝い</button>
+    <button class="tab-btn" data-tab="bank"><span class="ic">🏦</span>銀行</button>
+    <button class="tab-btn" data-tab="report"><span class="ic">📊</span>レポート</button>
+  </nav>
+</div>
+
+<!-- confirm modal (chore done / delete / withdraw approval) -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal">
+    <div class="micon" id="modal-icon">🤔</div>
+    <p id="modal-question">できた?</p>
+    <div class="modal-buttons">
+      <button class="mbtn yes" id="btn-yes">✅ はい</button>
+      <button class="mbtn no" id="btn-no">✖️ いいえ</button>
+    </div>
+  </div>
+</div>
+
+<!-- add-chore modal -->
+<div class="overlay" id="add-overlay" hidden>
+  <div class="modal">
+    <div class="micon">📝</div>
+    <p style="margin-bottom:14px;">新しいお手伝い</p>
+    <div class="form-row">
+      <label>名前</label>
+      <input type="text" id="add-name" placeholder="例: お風呂掃除" maxlength="14">
+    </div>
+    <div class="form-row">
+      <label>金額（円）</label>
+      <input type="number" id="add-amount" min="0" step="10" value="20">
+    </div>
+    <div class="form-row">
+      <label>アイコン</label>
+      <div class="icon-picker" id="icon-picker"></div>
+    </div>
+    <div class="modal-buttons">
+      <button class="mbtn yes" id="btn-add-save">＋ 追加</button>
+      <button class="mbtn no" id="btn-add-cancel">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- bank amount modal (deposit / withdraw) -->
+<div class="overlay" id="amount-overlay" hidden>
+  <div class="modal">
+    <div class="micon" id="amount-icon">📥</div>
+    <p id="amount-question" style="margin-bottom:10px;">いくら預ける?</p>
+    <div class="form-row">
+      <input type="number" id="amount-input" min="0" step="10" value="0">
+      <div class="form-hint" id="amount-hint"></div>
+    </div>
+    <div class="modal-buttons">
+      <button class="mbtn blue" id="btn-amount-save">決定</button>
+      <button class="mbtn no" id="btn-amount-cancel">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<div class="celebrate" id="celebrate" hidden>
+  <div class="stamp" id="stamp-box">
+    <div class="s1" id="stamp-title">達成!</div>
+    <div class="s2" id="stamp-amount">+20円</div>
+  </div>
+</div>
+
+<script>
+  // ---- persistence ----
+  const STORAGE_KEY = 'otetsudai-chokin-data-v1';
+
+  function saveState(){
+    try{
+      const data = {
+        version: 1,
+        nextId,
+        chores,
+        walletBalance,
+        bankBalance,
+        interestRate,
+        entries: entries.map(e => ({ ...e, date: e.date.toISOString() })),
+        bankLog: bankLog.map(e => ({ ...e, date: e.date.toISOString() })),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(err){
+      console.warn('データの保存に失敗しました', err);
+    }
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      if(typeof data.nextId === 'number') nextId = data.nextId;
+      if(Array.isArray(data.chores)) chores = data.chores;
+      if(typeof data.walletBalance === 'number') walletBalance = data.walletBalance;
+      if(typeof data.bankBalance === 'number') bankBalance = data.bankBalance;
+      if(typeof data.interestRate === 'number') interestRate = data.interestRate;
+      if(Array.isArray(data.entries)){
+        entries = data.entries
+          .map(e => ({ ...e, date: new Date(e.date) }))
+          .filter(e => !isNaN(e.date));
+      }
+      if(Array.isArray(data.bankLog)){
+        bankLog = data.bankLog
+          .map(e => ({ ...e, date: new Date(e.date) }))
+          .filter(e => !isNaN(e.date));
+      }
+    }catch(err){
+      console.warn('保存データの読み込みに失敗しました', err);
+    }
+  }
+
+  // ---- data ----
+  let nextId = 100;
+  let chores = [
+    { id:'laundry', icon:'👕', name:'洗濯物を干す',   amount:20, q:'洗濯物、干せた?' },
+    { id:'dishes',  icon:'🍽️', name:'お皿洗い',       amount:30, q:'お皿洗い、終わった?' },
+    { id:'room',    icon:'🧹', name:'部屋の掃除',     amount:50, q:'部屋の掃除、終わった?' },
+    { id:'trash',   icon:'🗑️', name:'ごみ出し',       amount:10, q:'ごみ出し、終わった?' },
+    { id:'genkan',  icon:'🚪', name:'玄関の掃除',     amount:20, q:'玄関の掃除、終わった?' },
+    { id:'paper',   icon:'📰', name:'新聞を取ってくる', amount:10, q:'新聞、取ってきた?' },
+  ];
+  const iconChoices = ['🧹','🧺','👕','🍽️','🗑️','🚪','📰','🪟','🛏️','📚','🐶','🌱','🚗','🧽','🎒','✏️','🧊','🪥'];
+
+  let entries = [];        // { choreId, name, icon, amount, date }  -- chore completion history (for report)
+  let walletBalance = 0;   // money on hand (not in the bank)
+  let bankBalance = 0;     // money deposited in the bank
+  let interestRate = 1;    // % credited each time "receive interest" is pressed
+  let bankLog = [];        // { type: 'deposit'|'withdraw'|'interest', amount, date }
+
+  let editMode = false;
+  let pendingChore = null;       // for "did you finish?" confirm
+  let pendingDeleteId = null;    // for delete confirm
+  let pendingWithdrawAmount = null; // for withdraw-approval confirm
+  let selectedIcon = iconChoices[0];
+  let amountModalMode = null;    // 'deposit' | 'withdraw'
+  let currentTab = 'home';
+
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+  function ymKey(d){ return d.getFullYear() + '-' + d.getMonth(); }
+  function isSameDay(a,b){
+    return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+
+  // ---- render chore grid ----
+  function renderChores(){
+    const grid = document.getElementById('chore-grid');
+    grid.innerHTML = '';
+
+    if(chores.length===0 && !editMode){
+      grid.innerHTML = '<div class="report-empty" style="grid-column:1/-1;"><span class="big">🗒️</span>お手伝いがまだないよ</div>';
+    }
+
+    chores.forEach(c=>{
+      const card = document.createElement('button');
+      card.className = 'chore-card' + (editMode ? ' editing' : '');
+      card.type = 'button';
+
+      if(editMode){
+        card.innerHTML = `
+          <div class="delete-badge" data-del="${c.id}">✕</div>
+          <div class="chore-icon">${c.icon}</div>
+          <div class="chore-name">${c.name}</div>
+          <div>
+            <input type="number" class="amount-input" data-amt="${c.id}" value="${c.amount}" min="0" step="10">
+            <span class="amount-suffix">円</span>
+          </div>
+        `;
+        card.addEventListener('click', (e)=>{ if(e.target.tagName!=='INPUT' && !e.target.dataset.del) e.stopPropagation(); });
+      } else {
+        card.innerHTML = `
+          <div class="chore-icon">${c.icon}</div>
+          <div class="chore-name">${c.name}</div>
+          <div class="chore-amount-tag">${c.amount}円</div>
+        `;
+        card.addEventListener('click', ()=> openModal(c));
+      }
+      grid.appendChild(card);
+    });
+
+    if(editMode){
+      const addCard = document.createElement('button');
+      addCard.className = 'add-card';
+      addCard.type = 'button';
+      addCard.innerHTML = `<span class="plus">＋</span>新しい<br>お手伝い`;
+      addCard.addEventListener('click', openAddModal);
+      grid.appendChild(addCard);
+
+      grid.querySelectorAll('[data-del]').forEach(el=>{
+        el.addEventListener('click', (e)=>{
+          e.stopPropagation();
+          confirmDelete(el.dataset.del);
+        });
+      });
+      grid.querySelectorAll('[data-amt]').forEach(el=>{
+        el.addEventListener('click', e=> e.stopPropagation());
+        el.addEventListener('change', e=>{
+          const chore = chores.find(c=> c.id===el.dataset.amt);
+          let v = parseInt(el.value, 10);
+          if(isNaN(v) || v<0) v = 0;
+          chore.amount = v;
+          el.value = v;
+          saveState();
+        });
+      });
+    }
+  }
+
+  // ---- edit mode toggle ----
+  document.getElementById('edit-toggle').addEventListener('click', ()=>{
+    editMode = !editMode;
+    const btn = document.getElementById('edit-toggle');
+    btn.textContent = editMode ? '✅ 完了' : '✏️ 編集';
+    btn.classList.toggle('active', editMode);
+    renderChores();
+    if(!editMode) renderAll();
+  });
+
+  // ---- confirm modal (shared: chore done / delete chore / withdraw approval) ----
+  function openModal(chore){
+    pendingChore = chore;
+    pendingDeleteId = null;
+    pendingWithdrawAmount = null;
+    document.getElementById('modal-icon').textContent = chore.icon;
+    document.getElementById('modal-question').textContent = chore.q;
+    document.getElementById('btn-yes').className = 'mbtn yes';
+    document.getElementById('btn-yes').textContent = '✅ はい';
+    document.getElementById('overlay').hidden = false;
+  }
+  function confirmDelete(choreId){
+    const chore = chores.find(c=> c.id===choreId);
+    if(!chore) return;
+    pendingDeleteId = choreId;
+    pendingChore = null;
+    pendingWithdrawAmount = null;
+    document.getElementById('modal-icon').textContent = '🗑️';
+    document.getElementById('modal-question').textContent = `「${chore.name}」を削除しますか?`;
+    document.getElementById('btn-yes').className = 'mbtn danger';
+    document.getElementById('btn-yes').textContent = '🗑️ 削除';
+    document.getElementById('overlay').hidden = false;
+  }
+  function confirmWithdraw(amount){
+    pendingWithdrawAmount = amount;
+    pendingChore = null;
+    pendingDeleteId = null;
+    document.getElementById('modal-icon').textContent = '🏦';
+    document.getElementById('modal-question').textContent = `おうちの人へ: ${amount}円を銀行から引き出すことを許可しますか?`;
+    document.getElementById('btn-yes').className = 'mbtn blue';
+    document.getElementById('btn-yes').textContent = '✅ 許可する';
+    document.getElementById('overlay').hidden = false;
+  }
+  function closeModal(){
+    document.getElementById('overlay').hidden = true;
+    pendingChore = null;
+    pendingDeleteId = null;
+    pendingWithdrawAmount = null;
+  }
+  document.getElementById('btn-no').addEventListener('click', closeModal);
+  document.getElementById('btn-yes').addEventListener('click', ()=>{
+    if(pendingDeleteId){
+      chores = chores.filter(c=> c.id!==pendingDeleteId);
+      saveState();
+      closeModal();
+      renderChores();
+      return;
+    }
+    if(pendingWithdrawAmount!=null){
+      const amt = pendingWithdrawAmount;
+      bankBalance -= amt;
+      walletBalance += amt;
+      bankLog.push({ type:'withdraw', amount:amt, date:new Date() });
+      saveState();
+      closeModal();
+      renderAll();
+      return;
+    }
+    if(pendingChore){
+      entries.push({
+        choreId: pendingChore.id,
+        name: pendingChore.name,
+        icon: pendingChore.icon,
+        amount: pendingChore.amount,
+        date: new Date()
+      });
+      walletBalance += pendingChore.amount;
+      saveState();
+      showCelebration('達成!', `+${pendingChore.amount}円`, false);
+      closeModal();
+      renderAll();
+    }
+  });
+
+  function showCelebration(title, amountText, isBank){
+    const el = document.getElementById('celebrate');
+    document.getElementById('stamp-title').textContent = title;
+    document.getElementById('stamp-amount').textContent = amountText;
+    document.getElementById('stamp-box').className = 'stamp' + (isBank ? ' bank' : '');
+    el.hidden = false;
+    setTimeout(()=>{ el.hidden = true; }, 1300);
+  }
+
+  // ---- add-chore modal ----
+  function buildIconPicker(){
+    const picker = document.getElementById('icon-picker');
+    picker.innerHTML = '';
+    iconChoices.forEach(ic=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'icon-opt' + (ic===selectedIcon ? ' selected' : '');
+      b.textContent = ic;
+      b.addEventListener('click', ()=>{
+        selectedIcon = ic;
+        picker.querySelectorAll('.icon-opt').forEach(o=> o.classList.remove('selected'));
+        b.classList.add('selected');
+      });
+      picker.appendChild(b);
+    });
+  }
+  function openAddModal(){
+    document.getElementById('add-name').value = '';
+    document.getElementById('add-amount').value = 20;
+    selectedIcon = iconChoices[0];
+    buildIconPicker();
+    document.getElementById('add-overlay').hidden = false;
+  }
+  document.getElementById('btn-add-cancel').addEventListener('click', ()=>{
+    document.getElementById('add-overlay').hidden = true;
+  });
+  document.getElementById('btn-add-save').addEventListener('click', ()=>{
+    const name = document.getElementById('add-name').value.trim();
+    let amount = parseInt(document.getElementById('add-amount').value, 10);
+    if(!name){ document.getElementById('add-name').focus(); return; }
+    if(isNaN(amount) || amount<0) amount = 0;
+    nextId += 1;
+    chores.push({
+      id: 'custom-' + nextId,
+      icon: selectedIcon,
+      name: name,
+      amount: amount,
+      q: `「${name}」、終わった?`
+    });
+    saveState();
+    document.getElementById('add-overlay').hidden = true;
+    renderChores();
+  });
+
+  // ---- bank: deposit / withdraw amount modal ----
+  function openAmountModal(mode){
+    amountModalMode = mode;
+    const icon = document.getElementById('amount-icon');
+    const q = document.getElementById('amount-question');
+    const hint = document.getElementById('amount-hint');
+    const input = document.getElementById('amount-input');
+    const saveBtn = document.getElementById('btn-amount-save');
+    input.value = 0;
+    if(mode === 'deposit'){
+      icon.textContent = '📥';
+      q.textContent = 'いくら預ける?';
+      hint.textContent = `(今のお財布: ${walletBalance}円)`;
+      saveBtn.textContent = '📥 預ける';
+      input.max = walletBalance;
+    } else {
+      icon.textContent = '📤';
+      q.textContent = 'いくら引き出したい?';
+      hint.textContent = `(銀行に${bankBalance}円あるよ)`;
+      saveBtn.textContent = '📤 申請する';
+      input.max = bankBalance;
+    }
+    document.getElementById('amount-overlay').hidden = false;
+  }
+  document.getElementById('btn-deposit').addEventListener('click', ()=> openAmountModal('deposit'));
+  document.getElementById('btn-withdraw').addEventListener('click', ()=> openAmountModal('withdraw'));
+  document.getElementById('btn-amount-cancel').addEventListener('click', ()=>{
+    document.getElementById('amount-overlay').hidden = true;
+  });
+  document.getElementById('btn-amount-save').addEventListener('click', ()=>{
+    let amt = parseInt(document.getElementById('amount-input').value, 10);
+    if(isNaN(amt) || amt<=0) return;
+    document.getElementById('amount-overlay').hidden = true;
+
+    if(amountModalMode === 'deposit'){
+      if(amt > walletBalance) amt = walletBalance;
+      if(amt<=0) return;
+      walletBalance -= amt;
+      bankBalance += amt;
+      bankLog.push({ type:'deposit', amount:amt, date:new Date() });
+      saveState();
+      showCelebration('預けたよ!', `${amt}円`, true);
+      renderAll();
+    } else if(amountModalMode === 'withdraw'){
+      if(amt > bankBalance) amt = bankBalance;
+      if(amt<=0) return;
+      confirmWithdraw(amt);
+    }
+  });
+
+  // ---- bank: interest ----
+  document.getElementById('btn-interest').addEventListener('click', ()=>{
+    const gained = Math.floor(bankBalance * (interestRate/100));
+    if(gained<=0) return;
+    bankBalance += gained;
+    bankLog.push({ type:'interest', amount:gained, date:new Date() });
+    saveState();
+    showCelebration('利息を受け取ったよ!', `+${gained}円`, true);
+    renderAll();
+  });
+
+  // ---- bank: interest rate edit ----
+  document.getElementById('rate-edit-btn').addEventListener('click', ()=>{
+    const display = document.getElementById('rate-display');
+    const input = document.getElementById('rate-input');
+    if(input.hidden){
+      input.value = interestRate;
+      display.hidden = true;
+      input.hidden = false;
+      input.focus();
+    } else {
+      let v = parseFloat(input.value);
+      if(isNaN(v) || v<0) v = 0;
+      interestRate = v;
+      saveState();
+      display.textContent = v + '%';
+      display.hidden = false;
+      input.hidden = true;
+    }
+  });
+
+  // ---- total / today log ----
+  function renderTotal(){
+    document.getElementById('total-amount').innerHTML = `${walletBalance}<sup>円</sup>`;
+    document.getElementById('total-sub').textContent = `銀行に${bankBalance}円預けているよ`;
+  }
+
+  function renderTodayLog(){
+    const now = new Date();
+    const todays = entries.filter(e=> isSameDay(e.date, now)).slice().reverse();
+    const box = document.getElementById('today-log');
+    if(todays.length===0){
+      box.innerHTML = '<div class="empty">まだ何もやっていないよ</div>';
+      return;
+    }
+    box.innerHTML = todays.map(e=>`
+      <div class="log-item">
+        <span class="lname">${e.icon} ${e.name}</span>
+        <span class="lamount">+${e.amount}円</span>
+      </div>
+    `).join('');
+  }
+
+  // ---- bank view render ----
+  function renderBank(){
+    document.getElementById('bank-amount').innerHTML = `${bankBalance}<sup>円</sup>`;
+    document.getElementById('rate-display').textContent = interestRate + '%';
+    document.getElementById('btn-withdraw').disabled = bankBalance<=0;
+    document.getElementById('btn-interest').disabled = bankBalance<=0;
+
+    const box = document.getElementById('bank-log');
+    if(bankLog.length===0){
+      box.innerHTML = '<div class="empty">まだ記録がないよ</div>';
+      return;
+    }
+    const icons = { deposit:'📥', withdraw:'📤', interest:'💰' };
+    const labels = { deposit:'預け入れ', withdraw:'引き出し', interest:'利息' };
+    const sorted = bankLog.slice().reverse();
+    box.innerHTML = sorted.map(e=>`
+      <div class="log-item">
+        <span class="lname">${icons[e.type]} ${labels[e.type]}</span>
+        <span class="lamount${e.type==='withdraw' ? ' minus' : ''}">${e.type==='withdraw' ? '-' : '+'}${e.amount}円</span>
+      </div>
+    `).join('');
+  }
+
+  // ---- report ----
+  function renderReport(){
+    const list = document.getElementById('report-list');
+    if(entries.length===0){
+      list.innerHTML = `
+        <div class="allowance-note">💡 月が変わると、このレポートに新しい記録が増えていくよ。</div>
+        <div class="report-empty"><span class="big">📭</span>まだ記録がないよ。<br>お手伝いをしてみよう!</div>
+      `;
+      return;
+    }
+    const now = new Date();
+    const groups = {};
+    entries.forEach(e=>{
+      const key = ymKey(e.date);
+      if(!groups[key]) groups[key] = { date:e.date, items:{}, total:0 };
+      groups[key].total += e.amount;
+      if(!groups[key].items[e.choreId]) groups[key].items[e.choreId] = { name:e.name, icon:e.icon, count:0, sub:0 };
+      groups[key].items[e.choreId].count += 1;
+      groups[key].items[e.choreId].sub += e.amount;
+    });
+    const keys = Object.keys(groups).sort((a,b)=>{
+      const da = groups[a].date, db = groups[b].date;
+      return (db.getFullYear()-da.getFullYear()) || (db.getMonth()-da.getMonth());
+    });
+
+    let html = `<div class="allowance-note">💡 月が変わると、このレポートに新しい記録が増えていくよ。月末にはこの合計分のお小遣いを渡してね。</div>`;
+    keys.forEach(key=>{
+      const g = groups[key];
+      const isCurrent = ymKey(g.date)===ymKey(now);
+      html += `<div class="month-card ${isCurrent?'current':''}">
+        <div class="month-head">
+          <div class="mname">${monthNames[g.date.getMonth()]} ${isCurrent?'（今月）':''}</div>
+          <div class="mtotal">${g.total}円</div>
+        </div>
+        ${Object.values(g.items).map(it=>`
+          <div class="breakdown-row"><span>${it.icon} ${it.name} × ${it.count}回</span><b>${it.sub}円</b></div>
+        `).join('')}
+      </div>`;
+    });
+    list.innerHTML = html;
+  }
+
+  // ---- tabs ----
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b===btn));
+      document.getElementById('home-view').hidden = currentTab!=='home';
+      document.getElementById('bank-view').hidden = currentTab!=='bank';
+      document.getElementById('report-view').hidden = currentTab!=='report';
+      if(currentTab==='report') renderReport();
+      if(currentTab==='bank') renderBank();
+    });
+  });
+
+  function renderAll(){
+    renderTotal();
+    renderTodayLog();
+    renderChores();
+    renderBank();
+    if(currentTab==='report') renderReport();
+  }
+
+  loadState();
+  renderAll();
+
+  // ---- PWA: service worker ----
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('./service-worker.js')
+        .catch(err=> console.warn('service workerの登録に失敗しました', err));
+    });
+  }
+</script>
+</body>
+</html>
